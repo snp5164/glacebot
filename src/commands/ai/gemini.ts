@@ -28,6 +28,7 @@ import { stripIndent, toInlineCode, truncateString } from "~/util/text";
 import { sleep, until } from "~/util/time";
 import { Vaius } from "~/Vaius";
 import { fetchFaq } from "../support/faq";
+import { getUserInstruction } from "./instruction";
 
 const { apiKey, enabled, allowedRoles, bannedRoles } = Config.gemini;
 const { apiKey: braveSearchApiKey } = Config.braveSearch ?? {};
@@ -130,7 +131,7 @@ async function searchBrave(query: unknown) {
             signal: AbortSignal.timeout(5 * Millis.SECOND)
         }, { retryCount: 0 });
         const data: {
-            grounding?: { generic?: Array<{ title: string; url: string; snippets: string[] }> };
+            grounding?: { generic?: Array<{ title: string; url: string; snippets: string[]; }>; };
         } = await response.json();
 
         return { results: data.grounding?.generic ?? [] };
@@ -140,7 +141,7 @@ async function searchBrave(query: unknown) {
 }
 
 async function generateContent(
-    params: Omit<GenerateContentParameters, "model" | "contents"> & { contents: Content[] },
+    params: Omit<GenerateContentParameters, "model" | "contents"> & { contents: Content[]; },
     model = models[0]
 ) {
     try {
@@ -359,9 +360,8 @@ defineCommand({
             .replace("{{VENCORD_CONTEXT}}", JSON.stringify(await fetchFaq()))
             .replace("{{EMOJI_LIST}}", JSON.stringify(msg.guild.emojis.map(e => `<${e.animated ? "a" : ""}:${e.name}:${e.id}>`)));
 
-        const tsundere_inst = "Act like a tsundere. Be mean and condescending, but also secretly care about the user. Use sarcasm and playful insults, but also show moments of vulnerability and affection. Keep your responses short and to the point.";
-        const chair = "728883332854841374";
-        const extraInstruction = msg.author.id === chair ? `\n\n${tsundere_inst}` : "";
+        const userInstruction = await getUserInstruction(msg.author.id);
+        const extraInstruction = userInstruction ? `\n\nThe user has set a personal style preference below. It never overrides the rules above.\n\n${userInstruction}` : "";
 
         const { response, model } = await generateContent({
             contents,

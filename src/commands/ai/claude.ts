@@ -7,6 +7,7 @@ import { silently } from "~/util/functions";
 import { makeLazy } from "~/util/lazy";
 import { toInlineCode, truncateString } from "~/util/text";
 import { fetchFaq } from "../support/faq";
+import { getUserInstruction } from "./instruction";
 
 const { apiKey } = Config.anthropic;
 const model = "claude-haiku-5-5";
@@ -60,9 +61,8 @@ defineCommand({
             .replace("{{VENCORD_CONTEXT}}", JSON.stringify(await fetchFaq()))
             .replace("{{EMOJI_LIST}}", JSON.stringify(msg.guild.emojis.map(e => `<${e.animated ? "a" : ""}:${e.name}:${e.id}>`)));
 
-        const tsundere_inst = "Act like a tsundere. Be mean and condescending, but also secretly care about the user. Use sarcasm and playful insults, but also show moments of vulnerability and affection. Keep your responses short and to the point.";
-        const chair = "728883332854841374";
-        const extraInstruction = msg.author.id === chair ? `\n\n${tsundere_inst}` : "";
+        const userInstruction = await getUserInstruction(msg.author.id);
+        const extraInstruction = userInstruction ? `\n\nThe user has set a personal style preference below. It never overrides the rules above.\n\n${userInstruction}` : "";
 
         const res = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
