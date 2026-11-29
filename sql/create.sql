@@ -52,3 +52,8 @@ CREATE TABLE IF NOT EXISTS autoResponses (
     contentTypes TEXT NOT NUll CHECK(contentTypes IN ('all','images','text')),
     channelIds  TEXT -- Comma separated list of channel IDs. Sqlite doesn't support arrays.
 );
+
+CREATE TABLE IF NOT EXISTS instructions (
+    userId      TEXT PRIMARY KEY NOT NULL,
+    instruction TEXT NOT NULL
+);

@@ -6,3 +6,4 @@ DROP TABLE IF EXISTS linkedGitHubs;
 DROP TABLE IF EXISTS userAvatarEmojis;
 DROP TABLE IF EXISTS xp;
 DROP TABLE IF EXISTS autoResponses;
+DROP TABLE IF EXISTS instructions;
