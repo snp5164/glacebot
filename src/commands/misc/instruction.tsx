@@ -3,7 +3,7 @@ import { CommandStringOption } from "~components";
 import { db } from "~/db";
 import { toInlineCode } from "~/util/text";
 
-const MAX_LENGTH = 128;
+const MAX_LENGTH = 512;
 
 export async function getUserInstruction(userId: string) {
     return (
@@ -17,7 +17,7 @@ export async function getUserInstruction(userId: string) {
 
 registerChatInputCommand({
     name: "instruction",
-    description: "Handle custom user instructions for AI commands",
+    description: "Handle custom user instructions for AI commands. Run the command without arguments to delete an existing instruction. ",
     options: <>
         <CommandStringOption name="instruction" description="The custom instruction" maxLength={128} />
     </>
@@ -40,7 +40,7 @@ registerChatInputCommand({
             instruction = instruction.trim();
             if (instruction.length > MAX_LENGTH) {
                 return interaction.reply(
-                    "Instruction is too long, maximum is 128 characters.",
+                    `Instruction is too long, maximum is ${MAX_LENGTH} characters.`,
                 );
             }
 
@@ -55,7 +55,7 @@ registerChatInputCommand({
                 )
                 .execute();
 
-            return interaction.reply(`Added instruction:\n${toInlineCode(instruction)}`);
+            return interaction.reply(`Added instruction.`);
         }
     },
 })
