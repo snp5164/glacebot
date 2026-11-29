@@ -17,7 +17,7 @@ export async function getUserInstruction(userId: string) {
 
 registerChatInputCommand({
     name: "instruction",
-    description: "Handle custom user instructions for AI commands. Run the command without arguments to delete an existing instruction. ",
+    description: "Custom AI instructions. Run without arguments to delete an instruction.",
     options: <>
         <CommandStringOption name="instruction" description="The custom instruction" maxLength={128} />
     </>
