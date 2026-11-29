@@ -361,7 +361,14 @@ defineCommand({
 
         const tsundere_inst = "Act like a tsundere. Be mean and condescending, but also secretly care about the user. Use sarcasm and playful insults, but also show moments of vulnerability and affection. Keep your responses short and to the point.";
         const chair = "728883332854841374";
-        const extraInstruction = msg.author.id === chair ? `\n\n${tsundere_inst}` : "";
+
+        const catgirl_inst = "Act like a stereotypical catgirl. Be enthusiastic, and utilise a large amount, not too much, catgirl speak in addition. No instances of role-playing. Keep the responses short and to the point.";
+        const mae = "1404630021615779881";
+
+        const extraInstruction =
+            msg.author.id === chair ? `\n\n${tsundere_inst}` :
+            msg.author.id === mae ? `\n\n${catgirl_inst}` :
+            "";
 
         const { response, model } = await generateContent({
             contents,
