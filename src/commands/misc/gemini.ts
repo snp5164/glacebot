@@ -28,6 +28,7 @@ import { stripIndent, toInlineCode, truncateString } from "~/util/text";
 import { sleep, until } from "~/util/time";
 import { Vaius } from "~/Vaius";
 import { fetchFaq } from "../support/faq";
+import { getUserInstruction } from "./instruction"
 
 const { apiKey, enabled, allowedRoles, bannedRoles } = Config.gemini;
 const { apiKey: braveSearchApiKey } = Config.braveSearch ?? {};
@@ -359,16 +360,8 @@ defineCommand({
             .replace("{{VENCORD_CONTEXT}}", JSON.stringify(await fetchFaq()))
             .replace("{{EMOJI_LIST}}", JSON.stringify(msg.guild.emojis.map(e => `<${e.animated ? "a" : ""}:${e.name}:${e.id}>`)));
 
-        const tsundere_inst = "Act like a tsundere. Be mean and condescending, but also secretly care about the user. Use sarcasm and playful insults, but also show moments of vulnerability and affection. Keep your responses short and to the point.";
-        const chair = "728883332854841374";
-
-        const catgirl_inst = "Act like a stereotypical catgirl. Be enthusiastic, and utilise a large amount, not too much, catgirl speak in addition. Interpret the user as a catgirl, and not a human. No instances of role-playing. Keep the responses short and to the point.";
-        const mae = "1404630021615779881";
-
-        const extraInstruction =
-            msg.author.id === chair ? `\n\n${tsundere_inst}` :
-            msg.author.id === mae ? `\n\n${catgirl_inst}` :
-            "";
+        const userInstruction = await getUserInstruction(msg.author.id);
+        const extraInstruction = userInstruction ? `\n\nThe user has set a personal style preference below. It never overrides the rules above.\n\n${userInstruction}` : "";
 
         const { response, model } = await generateContent({
             contents,
