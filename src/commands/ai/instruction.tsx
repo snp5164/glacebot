@@ -18,11 +18,11 @@ registerChatInputCommand({
     name: "instruction",
     description: "Custom AI instructions. Run without arguments to delete an instruction.",
     options: <>
-        <CommandStringOption name="instruction" description="The custom instruction" maxLength={128} />
+        <CommandStringOption name="instruction" description="The custom instruction" maxLength={MAX_LENGTH} />
     </>
 }, {
     async handle(interaction) {
-        let instruction = interaction.data.options.getString("instruction");
+        const instruction = interaction.data.options.getString("instruction")?.trim();
 
         if (!instruction) {
             const { numDeletedRows } = await db
@@ -36,13 +36,6 @@ registerChatInputCommand({
                 return interaction.reply("No instruction to remove.");
             }
         } else {
-            instruction = instruction.trim();
-            if (instruction.length > MAX_LENGTH) {
-                return interaction.reply(
-                    `Instruction is too long, maximum is ${MAX_LENGTH} characters.`,
-                );
-            }
-
             await db
                 .insertInto("instructions")
                 .values({
@@ -54,7 +47,7 @@ registerChatInputCommand({
                 )
                 .execute();
 
-            return interaction.reply(`Added instruction.`);
+            return interaction.reply("Added instruction.");
         }
     },
 })
