@@ -77,6 +77,10 @@ const ConfigSchema = pipe(
             bannedRoles: optional(array(string()), [])
         }),
 
+        openrouter: optional(enabledConfig({
+            apiKey: optionalString()
+        }), { enabled: false, apiKey: "" }),
+
         braveSearch: optional(object({
             apiKey: optionalString()
         })),
