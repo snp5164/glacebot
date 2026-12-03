@@ -12,6 +12,7 @@ import { getUserInstruction } from "./instruction";
 const { apiKey } = Config.openrouter;
 const model = "nvidia/nemotron-3-ultra-550b-a55b:free";
 const getSystemPrompt = makeLazy(() => readFile(join(ASSET_DIR, "gemini-system-prompt.txt"), "utf-8"));
+const noToolsInstruction = "\n\nYou have no tools and cannot search the web. Never try to call any tools. Answer directly from your own knowledge.";
 
 defineCommand({
     enabled: Config.openrouter.enabled,
@@ -59,7 +60,7 @@ defineCommand({
             body: JSON.stringify({
                 model,
                 max_tokens: 4000,
-                messages: [{ role: "system", content: systemPrompt + extraInstruction }, ...messages]
+                messages: [{ role: "system", content: systemPrompt + noToolsInstruction + extraInstruction }, ...messages]
             })
         });
 
